@@ -58,3 +58,5 @@ Remaining and known limitations:
 - Added in-chat user reporting (verified messages, one per conversation, 5 per day). Screenshots and report-evidence retention still to do.
 - Added appeals (migration 0004; apply before deploying). Restrictions created earlier cannot be appealed in-app.
 - Added audited evidence download (new evidence.download permission; evidence.review remains the view permission).
+
+- UI refresh: public homepage, sign-in only on Start matching, simpler chat and less text.

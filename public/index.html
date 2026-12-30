@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111322">
-  <meta name="description" content="Chattie — anonymous conversations, temporary by design.">
+  <meta name="theme-color" content="#0f0e17">
+  <meta name="description" content="Chattie: anonymous one-on-one chat.">
   <title>Chattie</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
@@ -12,92 +12,73 @@
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/">chattie<span>.</span></a>
-      <span class="status"><i></i> Private by design</span>
+      <nav><button id="settings-button" class="text-button hidden">Settings</button><button id="show-support" class="text-button">Support</button></nav>
     </header>
 
-    <section id="welcome" class="panel hero">
-      <div class="eyebrow">ANONYMOUS · ONE-ON-ONE · EPHEMERAL</div>
-      <h1>Your identity is private.<br><em>Your conversations are temporary.</em></h1>
-      <p class="muted">Talk to someone new. Your behavior still matters.</p>
-      <div class="actions">
-        <button id="show-register" class="primary">Create identity</button>
-        <button id="show-support" class="secondary">Contact support</button>
-      </div>
-      <p class="fine">No email or traditional password required.</p>
+    <section id="home" class="home">
+      <h1>Talk to<br>someone new</h1>
+      <p id="welcome-name" class="muted"></p>
+      <button id="find-chat" class="primary big">Start matching</button>
+      <p id="match-status" class="muted" role="status"></p>
+      <button id="logout" class="text-button hidden">Log out</button>
+    </section>
+
+    <section id="auth" class="sheet hidden">
+      <button class="back text-button" data-back>Back</button>
+      <div class="tabs"><button id="tab-login" aria-pressed="true">Sign in</button><button id="tab-register" aria-pressed="false">New identity</button></div>
       <form id="login-form">
-        <label for="login-username">Already have a Login Code?</label>
-        <input id="login-username" placeholder="Username" maxlength="24" required>
-        <input id="login-input" type="password" inputmode="numeric" placeholder="Login Code" maxlength="12" required>
-        <button class="secondary full" type="submit">Log in on this device</button>
+        <label for="login-username">Username</label>
+        <input id="login-username" maxlength="24" autocomplete="username" required>
+        <label for="login-input">Login Code</label>
+        <input id="login-input" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" required>
+        <button class="primary full">Sign in</button>
       </form>
-    </section>
-
-    <section id="register" class="panel hidden">
-      <button class="back" data-back>← Back</button>
-      <div class="eyebrow">CREATE YOUR IDENTITY</div>
-      <h2>Choose a username</h2>
-      <form id="register-form">
-        <label for="username">Username</label>
-        <input id="username" name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" placeholder="e.g. NightOwl_27" required>
-        <button class="primary full" type="submit">Create identity</button>
+      <form id="register-form" class="hidden">
+        <label for="username">Choose a username</label>
+        <input id="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" title="Letters, numbers and underscores" autocomplete="off" required>
+        <button class="primary full">Create identity</button>
       </form>
-      <div id="identity-result" class="result hidden"></div>
+      <p id="auth-status" class="error" role="alert"></p>
     </section>
 
-    <section id="home" class="panel hidden">
-      <div class="eyebrow">YOUR CHATTIE IDENTITY</div>
-      <h2 id="welcome-name"></h2>
-      <div class="actions">
-        <button id="find-chat" class="primary">Find a Chat</button>
-        <button id="settings-button" class="secondary">Settings</button>
-      </div>
-      <p id="match-status" class="muted"></p>
-      <button id="logout" class="text-button">Log out</button>
-    </section>
-
-    <section id="chat" class="panel hidden">
+    <section id="chat" class="chat hidden">
       <div class="chat-head">
-        <div><div class="eyebrow">PRIVATE CONVERSATION</div><strong id="chat-partner">Connected</strong></div>
-        <button id="leave-chat" class="danger">Leave</button>
+        <div><strong>Stranger</strong><small id="chat-partner" role="status">Connected</small></div>
+        <div><button id="report-chat" class="text-button">Report</button><button id="leave-chat" class="danger">Leave</button></div>
       </div>
-      <div id="messages" class="messages"></div>
-      <div id="cooldown" class="cooldown">Two-second slowmode applies to each participant.</div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="cooldown" class="cooldown" role="status"></div>
       <form id="message-form" class="composer">
-        <input id="message-input" maxlength="1000" placeholder="Write a message…" autocomplete="off">
-        <button class="primary" type="submit">Send</button>
+        <input id="message-input" maxlength="1000" aria-label="Message" placeholder="Message" autocomplete="off">
+        <button class="primary">Send</button>
       </form>
-      <button id="report-chat" class="text-button">Report this conversation</button>
     </section>
 
-    <section id="settings" class="panel hidden">
-      <button class="back" data-back>← Back</button>
-      <div class="eyebrow">ACCOUNT SETTINGS</div>
+    <section id="settings" class="sheet hidden">
+      <button class="back text-button" data-back>Back</button>
       <h2>Login Code</h2>
-      <p class="muted small">Set an optional 8–12 digit code to authorize a replacement device. Never share it with anyone, including Chattie staff.</p>
+      <p class="muted small">Needed to sign in again. Never share it, even with staff.</p>
       <form id="login-code-form">
-        <label for="login-code">New Login Code</label>
-        <input id="login-code" inputmode="numeric" pattern="[0-9]{8,12}" minlength="8" maxlength="12" required placeholder="8–12 digits">
-        <button class="primary full" type="submit">Save Login Code</button>
+        <label for="login-code">New code (8–12 digits)</label>
+        <input id="login-code" type="password" inputmode="numeric" pattern="[0-9]{8,12}" maxlength="12" autocomplete="new-password" required>
+        <button class="primary full">Save code</button>
       </form>
-      <p id="settings-status" class="muted small"></p>
+      <p id="settings-status" class="muted small" role="status"></p>
     </section>
 
-    <section id="support" class="panel hidden">
-      <button class="back" data-back>← Back</button>
-      <div class="eyebrow">LIVE SUPPORT REQUEST</div>
-      <h2>How can we help?</h2>
+    <section id="support" class="sheet hidden">
+      <button class="back text-button" data-back>Back</button>
+      <h2>Support</h2>
       <form id="support-form">
-        <label for="support-username">Username (if known)</label>
-        <input id="support-username" maxlength="24" placeholder="Your Chattie username">
-        <label for="support-category">Request type</label>
-        <select id="support-category"><option value="general">General support</option><option value="recovery">Account recovery</option><option value="security">Security concern</option><option value="report">Report a user</option></select>
-        <button class="primary full" type="submit">Submit request</button>
+        <label for="support-username">Username (optional)</label>
+        <input id="support-username" maxlength="24">
+        <label for="support-category">Topic</label>
+        <select id="support-category"><option value="general">General</option><option value="recovery">Account recovery</option><option value="security">Security</option><option value="report">Report a user</option></select>
+        <button class="primary full">Send request</button>
       </form>
-      <p id="support-status" class="muted small"></p>
-      <p class="fine">This initial build creates a support request. Live two-way staff chat and screenshot handling require the next support-workspace implementation.</p>
+      <p id="support-status" class="muted small" role="status"></p>
+      <p class="muted small">Live replies aren’t available yet.</p>
     </section>
-
-    <footer><span>Chattie</span><span>Anonymous by design. Accountable by principle.</span></footer>
   </main>
   <script src="/app.js" defer></script>
 </body>
