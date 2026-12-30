@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'">
+  <title>Chattie Owner</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/owner.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><span class="brand">chattie<span>.</span></span><span class="status">Owner administration</span></header>
+    <p id="notice" class="muted" role="status"></p>
+
+    <section id="login" class="panel hidden">
+      <div class="eyebrow">OWNER SIGN IN</div>
+      <form id="login-form">
+        <label for="owner-username">Username</label>
+        <input id="owner-username" autocomplete="username" required>
+        <label for="owner-password">Password</label>
+        <input id="owner-password" type="password" autocomplete="current-password" maxlength="256" required>
+        <button class="primary full" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="console" class="panel hidden">
+      <nav class="tabs">
+        <button class="secondary" data-tab="moderators">Moderators</button>
+        <button class="secondary" data-tab="cases">Cases</button>
+        <button class="secondary" data-tab="audit">Audit log</button>
+      </nav>
+
+      <div data-panel="moderators">
+        <h2>Find an account</h2>
+        <form id="search-form">
+          <label for="search">Internal User ID, or start of a username</label>
+          <input id="search" maxlength="64" required>
+          <button class="secondary" type="submit">Search</button>
+        </form>
+        <div id="search-results"></div>
+        <h2>Appointed moderators</h2>
+        <div id="moderator-list"></div>
+      </div>
+
+      <div data-panel="cases" class="hidden">
+        <h2>Cases</h2>
+        <div id="case-list"></div>
+        <div id="case-detail"></div>
+        <h2>Automated flags</h2>
+        <button id="load-flags" class="secondary">Show flags (access is logged)</button>
+        <div id="flag-list"></div>
+      </div>
+
+      <div data-panel="audit" class="hidden">
+        <h2>Audit log</h2>
+        <form id="audit-form">
+          <label for="audit-actor">Actor User ID (blank for everyone)</label>
+          <input id="audit-actor" maxlength="64">
+          <button class="secondary" type="submit">Show</button>
+        </form>
+        <div id="audit-list"></div>
+        <button id="audit-more" class="text-button hidden">Older events</button>
+      </div>
+
+      <button id="logout" class="text-button">Sign out</button>
+      <button id="logout-all" class="text-button">Sign out all sessions</button>
+    </section>
+  </main>
+  <script src="/owner.js" defer></script>
+</body>
+</html>

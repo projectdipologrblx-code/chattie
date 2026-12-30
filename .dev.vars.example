@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development.
+# Use a long random secret; never commit .dev.vars.
+APP_ORIGIN=http://localhost:8787
+# Owner login. Generate the hash with: npm run owner:hash
+# In production set both with: npx wrangler secret put OWNER_USERNAME (and OWNER_PASSWORD_HASH)
+OWNER_USERNAME=choose-an-owner-username
+OWNER_PASSWORD_HASH=paste-the-generated-salt:hash

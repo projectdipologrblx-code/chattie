@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS login_attempts (key TEXT NOT NULL, bucket INTEGER NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(key, bucket));
