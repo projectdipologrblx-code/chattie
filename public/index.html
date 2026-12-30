@@ -2,25 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f0e17">
   <meta name="description" content="Chattie: anonymous one-on-one chat.">
   <title>Chattie</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+  <div class="sky" id="sky" aria-hidden="true"><i></i><i></i></div>
   <main class="shell">
     <header class="topbar">
       <a class="brand" href="/">chattie<span>.</span></a>
       <nav><button id="settings-button" class="text-button hidden">Settings</button><button id="show-support" class="text-button">Support</button></nav>
     </header>
 
-    <section id="home" class="home">
-      <h1>Talk to<br>someone new</h1>
+    <section id="home" class="home" data-state="idle">
+      <div class="signal" aria-hidden="true"><i></i><i></i><b></b><b></b></div>
+      <h1>Meet someone new</h1>
       <p id="welcome-name" class="muted"></p>
       <button id="find-chat" class="primary big">Start matching</button>
       <p id="match-status" class="muted" role="status"></p>
-      <button id="logout" class="text-button hidden">Log out</button>
+      <button id="cancel-match" class="text-button hidden">Cancel</button>
     </section>
 
     <section id="auth" class="sheet hidden">
@@ -43,43 +45,56 @@
 
     <section id="chat" class="chat hidden">
       <div class="chat-head">
-        <div><strong>Stranger</strong><small id="chat-partner" role="status">Connected</small></div>
-        <div><button id="report-chat" class="text-button">Report</button><button id="leave-chat" class="danger">Leave</button></div>
+        <div class="who"><span class="avatar" aria-hidden="true"></span><div><strong>Stranger</strong><small id="chat-partner" role="status">Connected</small></div></div>
+        <div><details><summary aria-label="Conversation info">Info</summary><p>Anonymous, one-to-one. Chattie keeps no chat history. To report a message, hold it or use its ⋯ button.</p></details><button id="leave-chat" class="danger">Leave</button></div>
       </div>
       <div id="messages" class="messages" aria-live="polite"></div>
+      <button type="button" id="jump" class="hidden"></button>
       <div id="cooldown" class="cooldown" role="status"></div>
       <form id="message-form" class="composer">
         <input id="message-input" maxlength="1000" aria-label="Message" placeholder="Message" autocomplete="off">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <button class="primary">Send</button>
       </form>
     </section>
 
-    <section id="settings" class="sheet hidden">
-      <button class="back text-button" data-back>Back</button>
-      <h2>Login Code</h2>
-      <p class="muted small">Needed to sign in again. Never share it, even with staff.</p>
-      <form id="login-code-form">
-        <label for="login-code">New code (8–12 digits)</label>
-        <input id="login-code" type="password" inputmode="numeric" pattern="[0-9]{8,12}" maxlength="12" autocomplete="new-password" required>
-        <button class="primary full">Save code</button>
+    <section id="settings" class="page hidden">
+      <header class="page-head"><button type="button" class="round" data-back aria-label="Back">←</button><h2>Settings</h2></header>
+      <div class="account"><span class="avatar" id="account-avatar" aria-hidden="true"></span><div><strong id="account-name"></strong><small>Signed in</small></div></div>
+      <h3>Sign-in and security</h3>
+      <form id="login-code-form" class="group">
+        <label for="login-code">New Login Code (8–12 digits)</label>
+        <div class="row"><input id="login-code" type="password" inputmode="numeric" pattern="[0-9]{8,12}" maxlength="12" autocomplete="new-password" required><button type="button" id="peek" aria-pressed="false">Show</button></div>
+        <p class="muted small">You need it to sign in again after closing this tab. Never share it, even with staff.</p>
+        <button class="primary">Save code</button>
+        <p id="settings-status" class="small" role="status"></p>
       </form>
-      <p id="settings-status" class="muted small" role="status"></p>
+      <div id="appeals" class="group"></div>
+      <button id="logout" class="group out hidden">Log out</button>
     </section>
 
-    <section id="support" class="sheet hidden">
-      <button class="back text-button" data-back>Back</button>
-      <h2>Support</h2>
+    <section id="support" class="page hidden">
+      <header class="page-head"><button type="button" class="round" data-back aria-label="Back">←</button><h2>Support</h2></header>
       <form id="support-form">
-        <label for="support-username">Username (optional)</label>
-        <input id="support-username" maxlength="24">
-        <label for="support-category">Topic</label>
-        <select id="support-category"><option value="general">General</option><option value="recovery">Account recovery</option><option value="security">Security</option><option value="report">Report a user</option></select>
-        <button class="primary full">Send request</button>
+        <fieldset><legend>What do you need help with?</legend><label class="choice"><input type="radio" name="support-category" value="general" checked><span><b>General</b><small>Questions and feedback</small></span></label><label class="choice"><input type="radio" name="support-category" value="recovery"><span><b>Account recovery</b><small>Can’t sign in</small></span></label><label class="choice"><input type="radio" name="support-category" value="security"><span><b>Security</b><small>Something looks wrong</small></span></label><label class="choice"><input type="radio" name="support-category" value="report"><span><b>Report a user</b><small>Conduct concerns</small></span></label></fieldset>
+        <div class="group"><label for="support-username">Username (optional)</label><input id="support-username" maxlength="24"></div>
+        <button class="primary">Send request</button>
       </form>
-      <p id="support-status" class="muted small" role="status"></p>
-      <p class="muted small">Live replies aren’t available yet.</p>
+      <div class="group hidden" id="support-result"><p id="support-status" role="status"></p><button type="button" id="copy-id">Copy request ID</button></div>
+      <p class="muted small">Live replies aren’t available yet. Never send your Login Code.</p>
     </section>
   </main>
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <form id="report-form">
+      <h2 id="report-title">Report message</h2>
+      <blockquote id="report-quote"></blockquote>
+      <select id="report-category" aria-label="Category" required><option value="">Category</option><option value="harassment">Harassment and bullying</option><option value="threats">Threats and intimidation</option><option value="hate_speech">Hate speech</option><option value="sexual_exploitation">Sexual exploitation and grooming</option><option value="scams">Scams and fraud</option><option value="doxxing">Doxxing and privacy violations</option><option value="spam">Spam</option><option value="evasion">Ban or restriction evasion</option><option value="other">Other serious misconduct</option></select>
+      <textarea id="report-details" maxlength="1000" aria-label="Details (optional)" placeholder="Details (optional)"></textarea>
+      <small>Sends this message and up to two on each side to moderators.</small>
+      <p id="report-status" role="status"></p>
+      <button id="report-send" class="primary">Send report</button><button type="button" id="report-close" class="text-button">Close</button>
+    </form>
+  </dialog>
   <script src="/app.js" defer></script>
 </body>
 </html>

@@ -24,13 +24,19 @@ export class ChatRoom {
         ?? await this.state.storage.get<{ roomId: string; participants: string[] }>("past");
       if (!known?.participants.includes(userId)) return Response.json({ error: "This conversation can no longer be reported." }, { status: 404 });
       const other = known.participants.find(p => p !== userId)!;
-      const input = await request.json<{ category?: string; description?: string; messages?: unknown }>().catch(() => null);
-      const messages = Array.isArray(input?.messages) ? input.messages : [];
-      if (!input || messages.length > 10) return Response.json({ error: "Select up to 10 messages." }, { status: 400 });
-      for (const m of messages)
-        if (typeof m !== "string" || !await this.state.storage.get(`h:${other}:${await hashText(m)}`))
-          return Response.json({ error: "A selected message could not be verified." }, { status: 400 });
-      return fileReport(this.env, known.roomId, userId, other, input, [...new Set(messages as string[])]);
+      const input = await request.json<{ category?: string; description?: string; message?: unknown; context?: unknown }>().catch(() => null);
+      const message = input?.message, context = Array.isArray(input?.context) ? input.context : [];
+      if (!input || typeof message !== "string" || context.length > 4) return Response.json({ error: "Choose a message to report." }, { status: 400 });
+      const key = await hashText(message);
+      if (!await this.state.storage.get(`h:${other}:${key}`)) return Response.json({ error: "That message could not be verified." }, { status: 400 });
+      const evidence = [`[Reported] ${message}`];
+      for (const m of context) {
+        const hash = typeof m === "string" ? await hashText(m) : "";
+        const from = await this.state.storage.get(`h:${other}:${hash}`) ? "reported user" : await this.state.storage.get(`h:${userId}:${hash}`) ? "reporter" : null;
+        if (!from) return Response.json({ error: "The surrounding messages could not be verified." }, { status: 400 });
+        evidence.push(`[Context, ${from}] ${m}`);
+      }
+      return fileReport(this.env, known.roomId, userId, other, input, evidence, key.slice(0, 16));
     }
     const room = await this.state.storage.get<{ participants: string[] }>("room");
     if (!room?.participants.includes(userId)) return new Response("Not a participant", { status: 403 });

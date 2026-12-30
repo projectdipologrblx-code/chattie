@@ -147,3 +147,10 @@ Send `Authorization: Bearer <credential>`.
 
 ## Migrations and tests
 Run `npm run db:local` or `npm run db:remote` (applies all migrations). Offline tests (Node 22+, no install needed): `npm run test:node`. They run the real Worker code and migrations against SQLite in Node, not against Cloudflare D1 or the Workers runtime.
+
+## Session restoration (web client)
+
+- The bearer token is kept in `sessionStorage`. It survives reloads in the same tab, and a failed `/api/me` check is retried when the network returns or on Start matching.
+- It does not carry over to new tabs, and is normally lost when the tab or browser closes (some browsers restore it when reopening a closed tab). Users then sign in with username and Login Code; an identity without a Login Code cannot be recovered that way.
+- Each account has one token. Signing in elsewhere replaces it.
+- Longer persistence needs a security decision: storing the token in `localStorage` exposes it to any injected script for longer, while an HttpOnly cookie requires backend changes, including CSRF handling.

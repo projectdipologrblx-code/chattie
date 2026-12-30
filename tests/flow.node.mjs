@@ -34,6 +34,11 @@ await room.webSocketMessage(a, '{"text":"again"}');
 assert.equal(a.got.at(-1).type, "slowmode");
 await room.webSocketMessage(b, '{"text":"hello"}');
 assert.equal(a.got.at(-1).text, "hello");
+const rows = []; DB.batch = async s => rows.push(s);
+const report = message => room.fetch(new Request("https://r/report", { method: "POST", headers: { "X-User-ID": "b" }, body: JSON.stringify({ category: "spam", message, context: ["hello"] }) }));
+assert.equal((await report("hi")).status, 201);
+assert.equal((await report("hello")).status, 400); // own message cannot be reported
+assert.equal(rows.length, 1);
 await room.webSocketClose(a);
 assert.ok(!data.has("u:a") && !data.has("u:b"));
 console.log("flow test passed");
